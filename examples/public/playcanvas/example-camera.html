@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,shrink-to-fit=no" name="viewport"/>
+    <meta content="IE=edge" http-equiv="X-UA-Compatible"/>
+    <title>AlvaAR + PlayCanvas — Camera Example</title>
+    <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgo=">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            font-family: 'Helvetica', sans-serif;
+            overflow: hidden;
+            background: #000;
+            width: 100%;
+            height: 100%;
+        }
+        #app-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        #overlay {
+            position: absolute;
+            z-index: 2;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        #overlay::before {
+            position: absolute;
+            width: 100%;
+            white-space: pre-wrap;
+            content: "Please allow access \A to your camera.";
+            top: calc(50% + 50px);
+            text-align: center;
+            color: #949494;
+        }
+        #overlay button {
+            background: transparent;
+            border: 1px solid #fff;
+            border-radius: 4px;
+            color: #fff;
+            padding: 12px 18px;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+    </style>
+
+    <!--
+        Import map — loads PlayCanvas from CDN via ESM.
+        In production, install via npm and bundle with Vite/Rollup.
+    -->
+    <script type="importmap">
+    {
+        "imports": {
+            "playcanvas": "https://cdn.jsdelivr.net/npm/playcanvas/+esm"
+        }
+    }
+    </script>
+</head>
+<body>
+    <canvas id="app-canvas"></canvas>
+    <div id="overlay">
+        <button id="start_button">Start</button>
+    </div>
+
+    <script type="module">
+        /**
+         * AlvaAR + PlayCanvas Camera Example
+         *
+         * This example demonstrates the full integration pipeline:
+         *   1. Acquire camera feed via getUserMedia
+         *   2. Create a PlayCanvas application with a camera entity
+         *   3. Render the video feed as a background layer
+         *   4. Run AlvaAR SLAM on each frame
+         *   5. Apply the resulting pose to the PlayCanvas camera
+         *   6. Render 3D objects anchored in the real world
+         *
+         * NOTE: This is a reference/stub example. The pseudocode below
+         * outlines the full integration flow. Uncomment and complete
+         * each section to build a working demo.
+         */
+
+        import * as pc from 'playcanvas';
+        // import { AlvaAR } from '../assets/alva_ar.js';
+        // import { AlvaARConnectorPC } from '../assets/alva_ar_playcanvas.js';
+
+        // --- ESM script imports (register with PlayCanvas) ---
+        // import { AlvaArTracking } from './alva-ar-tracking.mjs';
+        // import { AlvaArVideoFeed } from './alva-ar-video-feed.mjs';
+        // import { AlvaArPlanePlacement } from './alva-ar-plane-placement.mjs';
+        // import { AlvaArDebugPoints } from './alva-ar-debug-points.mjs';
+
+        async function main()
+        {
+            const overlay = document.getElementById( 'overlay' );
+            const startBtn = document.getElementById( 'start_button' );
+
+            startBtn.addEventListener( 'click', async () =>
+            {
+                overlay.remove();
+
+                // =============================================
+                // Step 1: Acquire camera feed
+                // =============================================
+                // const stream = await navigator.mediaDevices.getUserMedia({
+                //     video: { facingMode: 'environment', aspectRatio: 16/9, width: { ideal: 1280 } },
+                //     audio: false
+                // });
+                // const video = document.createElement( 'video' );
+                // video.srcObject = stream;
+                // video.setAttribute( 'playsinline', 'playsinline' );
+                // video.setAttribute( 'autoplay', 'autoplay' );
+                // await video.play();
+
+                // =============================================
+                // Step 2: Create PlayCanvas Application
+                // =============================================
+                const canvas = document.getElementById( 'app-canvas' );
+                const app = new pc.Application( canvas, {
+                    mouse: new pc.Mouse( canvas ),
+                    touch: new pc.TouchDevice( canvas )
+                });
+
+                app.setCanvasFillMode( pc.FILLMODE_FILL_WINDOW );
+                app.setCanvasResolution( pc.RESOLUTION_AUTO );
+                app.start();
+
+                window.addEventListener( 'resize', () => app.resizeCanvas() );
+
+                // =============================================
+                // Step 3: Create camera entity with AR tracking
+                // =============================================
+                const camera = new pc.Entity( 'Camera' );
+                camera.addComponent( 'camera', {
+                    clearColor: new pc.Color( 0, 0, 0, 0 ),
+                    fov: 75,
+                    nearClip: 0.1,
+                    farClip: 1000
+                });
+
+                // Attach AlvaAR tracking script (ESM):
+                // camera.addComponent( 'script' );
+                // camera.script.create( 'alvaArTracking', {
+                //     attributes: {
+                //         canvasWidth: video.videoWidth,
+                //         canvasHeight: video.videoHeight,
+                //         fov: 45,
+                //         processingFps: 30
+                //     }
+                // });
+
+                app.root.addChild( camera );
+
+                // =============================================
+                // Step 4: Video background feed
+                // =============================================
+                // const videoFeedEntity = new pc.Entity( 'VideoFeed' );
+                // videoFeedEntity.addComponent( 'script' );
+                // videoFeedEntity.script.create( 'alvaArVideoFeed' );
+                // app.root.addChild( videoFeedEntity );
+
+                // Pass the video element to both scripts:
+                // camera.script.alvaArTracking.setVideoSource( video );
+                // videoFeedEntity.script.alvaArVideoFeed.setVideoSource( video );
+
+                // =============================================
+                // Step 5: Add a 3D object to the scene
+                // =============================================
+                const light = new pc.Entity( 'Light' );
+                light.addComponent( 'light', {
+                    type: 'directional',
+                    color: new pc.Color( 1, 1, 1 ),
+                    intensity: 1.0
+                });
+                light.setEulerAngles( 45, 30, 0 );
+                app.root.addChild( light );
+
+                // A simple icosahedron-like shape rendered at origin
+                const sphere = new pc.Entity( 'AR-Object' );
+                sphere.addComponent( 'render', { type: 'sphere' } );
+                sphere.setPosition( 0, 0, -10 );
+                sphere.setLocalScale( 1, 1, 1 );
+                app.root.addChild( sphere );
+
+                // =============================================
+                // Step 6: Plane placement (tap to place)
+                // =============================================
+                // const placementEntity = new pc.Entity( 'PlanePlacement' );
+                // placementEntity.addComponent( 'script' );
+                // placementEntity.script.create( 'alvaArPlanePlacement', {
+                //     attributes: {
+                //         objectScale: 0.25,
+                //         maxObjects: 10
+                //     }
+                // });
+                // app.root.addChild( placementEntity );
+
+                // =============================================
+                // Step 7: Debug feature points overlay
+                // =============================================
+                // const debugEntity = new pc.Entity( 'DebugPoints' );
+                // debugEntity.addComponent( 'script' );
+                // debugEntity.script.create( 'alvaArDebugPoints' );
+                // app.root.addChild( debugEntity );
+
+                // =============================================
+                // Step 8: Handle tracking events
+                // =============================================
+                // app.on( 'alva:tracking:found', () => {
+                //     sphere.enabled = true;
+                //     console.log( 'Tracking acquired' );
+                // });
+                //
+                // app.on( 'alva:tracking:lost', () => {
+                //     sphere.enabled = false;
+                //     console.log( 'Tracking lost' );
+                // });
+                //
+                // // Reset tracking on click
+                // canvas.addEventListener( 'dblclick', () => {
+                //     camera.script.alvaArTracking.resetTracking();
+                // });
+
+            }, { once: true } );
+        }
+
+        window.addEventListener( 'load', main );
+    </script>
+</body>
+</html>
